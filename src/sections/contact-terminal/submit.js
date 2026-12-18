@@ -14,38 +14,52 @@ export function openMailDraft({ name, email, phone, message }) {
   window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
 }
 
-export function loadCaptchaScript() {
-  if (!WEB3FORMS_KEY || document.querySelector(`script[src="${CAPTCHA_SCRIPT}"]`)) return;
-  const script = document.createElement('script');
-  script.src = CAPTCHA_SCRIPT;
-  script.async = true;
-  script.defer = true;
-  document.body.appendChild(script);
+// How long the hCaptcha script gets to arrive before sending gives up.
+const CAPTCHA_LOAD_TIMEOUT = 15000;
+
+/**
+ * Nothing of hCaptcha is fetched until the visitor actually sends: loading it when the
+ * terminal opens would pass their IP address to a third party before they decided to
+ * contact anyone. Resolves once `window.hcaptcha` can render.
+ */
+function loadCaptchaScript() {
+  return new Promise((resolve, reject) => {
+    if (window.hcaptcha?.render) {
+      resolve();
+      return;
+    }
+    if (!document.querySelector(`script[src="${CAPTCHA_SCRIPT}"]`)) {
+      const script = document.createElement('script');
+      script.src = CAPTCHA_SCRIPT;
+      script.async = true;
+      script.addEventListener('error', () => reject(new Error('the check did not load')));
+      document.body.appendChild(script);
+    }
+    const started = Date.now();
+    const timer = window.setInterval(() => {
+      if (window.hcaptcha?.render) {
+        window.clearInterval(timer);
+        resolve();
+      } else if (Date.now() - started > CAPTCHA_LOAD_TIMEOUT) {
+        window.clearInterval(timer);
+        reject(new Error('the check did not load'));
+      }
+    }, 120);
+  });
 }
 
 /**
  * The widget is invisible, so none of hCaptcha's own chrome sits in the terminal: the
  * token is asked for while sending instead. hCaptcha only renders the widgets that are
- * in the page when its script loads, and the terminal mounts later than that, so the
- * widget is drawn by hand. Returns the function that stops waiting for the script.
+ * in the page when its script loads, so the widget is drawn by hand. Resolves with the
+ * widget id; a widget already drawn into the host is reused.
  */
-export function renderCaptcha(host, onReady) {
-  if (!WEB3FORMS_KEY || !host) return undefined;
-  let timer = 0;
-  const attempt = () => {
-    // React mounts the terminal twice in development, and hCaptcha refuses a second
-    // widget in the same container, so an existing one is reused.
-    if (host.dataset.widgetId) {
-      onReady(host.dataset.widgetId);
-      return true;
-    }
-    if (!window.hcaptcha?.render) return false;
-    host.dataset.widgetId = window.hcaptcha.render(host, { sitekey: CAPTCHA_SITEKEY, size: 'invisible', theme: 'dark' });
-    onReady(host.dataset.widgetId);
-    return true;
-  };
-  if (!attempt()) timer = window.setInterval(() => attempt() && window.clearInterval(timer), 120);
-  return () => window.clearInterval(timer);
+export async function prepareCaptcha(host) {
+  if (!host) throw new Error('the check did not load');
+  if (host.dataset.widgetId) return host.dataset.widgetId;
+  await loadCaptchaScript();
+  host.dataset.widgetId = window.hcaptcha.render(host, { sitekey: CAPTCHA_SITEKEY, size: 'invisible', theme: 'dark' });
+  return host.dataset.widgetId;
 }
 
 /** Runs the check. Resolves with the token, throws hCaptcha's own reason otherwise. */
