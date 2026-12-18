@@ -1,0 +1,13 @@
+/*
+ * Self-hosted webfonts. Vite copies the woff2 files into dist/assets, so the
+ * page never asks Google Fonts (or any other host) for them: a font request to
+ * a third party hands the visitor's IP address over without consent, which
+ * German courts have ruled unlawful (LG München I, 3 O 17493/20).
+ * Only the weights the tokens use. Each file declares every subset with a
+ * unicode-range, so the browser downloads just the ones the page needs.
+ */
+@import '@fontsource/inter-tight/400.css';
+@import '@fontsource/inter-tight/500.css';
+@import '@fontsource/inter-tight/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';

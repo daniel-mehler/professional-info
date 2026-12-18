@@ -313,6 +313,14 @@
   gap: 14px;
 }
 
+.cterm__notice {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--text-faint);
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
 .cterm__confirm-keys {
   display: flex;
   align-items: center;
