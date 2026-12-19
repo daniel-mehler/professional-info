@@ -16,17 +16,26 @@
       along in the document. Everything listed is a host the page genuinely
       talks to: Web3Forms for the contact form and hCaptcha for its widget,
       both only once a visitor sends a message. Fonts are self-hosted, so no
-      third party is contacted on page load. script-src deliberately has no
-      'unsafe-inline' — the build emits no inline scripts, so an injected
-      <script> would not execute. style-src needs it for React's inline
-      style attributes and hCaptcha's own styles.
+      third party is contacted on page load.
+
+      Neither script-src nor style-src allows 'unsafe-inline' or
+      'unsafe-eval': the prerendered HTML carries no inline scripts, no
+      <style> blocks and no style attributes, and the styles React and the
+      scroll build set at runtime go through the CSSOM (element.style), which
+      CSP does not restrict. The JSON-LD block below is data, not script, so
+      it needs no hash. img-src keeps data: for the SVG noise texture in
+      glitch.css.
+
+      A <meta> policy cannot carry frame-ancestors, report-uri/report-to or
+      sandbox; browsers ignore them here. Those would need real response
+      headers, which GitHub Pages does not let us set.
     -->
     <meta
       http-equiv="Content-Security-Policy"
       content="
         default-src 'self';
         script-src 'self' https://hcaptcha.com https://*.hcaptcha.com;
-        style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com;
+        style-src 'self' https://hcaptcha.com https://*.hcaptcha.com;
         font-src 'self';
         img-src 'self' data:;
         connect-src 'self' https://api.web3forms.com https://hcaptcha.com https://*.hcaptcha.com;
