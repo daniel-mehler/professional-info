@@ -128,8 +128,11 @@ export default function ContactTerminal({ autoFocus = false, onClose, onSent }) 
       window.clearInterval(ticker);
       window.hcaptcha?.reset(captchaIdRef.current);
       patch(sending, { status: 'fail' });
-      trace({ kind: 'error', text: `could not send (${error.message}). press enter to retry` });
+      // The relay can refuse for reasons the visitor cannot fix (monthly quota spent,
+      // relay down), so the message goes out through their own mail app instead.
+      trace({ kind: 'error', text: `could not send (${error.message}). opening your mail app instead, or press enter to retry` });
       setPhase('input');
+      openMailDraft(fields);
       return;
     }
 
