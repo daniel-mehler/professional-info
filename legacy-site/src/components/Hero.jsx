@@ -10,7 +10,7 @@ const socials = [
     icon: linkedinIcon,
     url: 'https://www.linkedin.com/in/daniel-mehler-536630305',
   },
-  { name: 'Github', icon: githubIcon, url: 'https://github.com/Wichkey' },
+  { name: 'Github', icon: githubIcon, url: 'https://github.com/daniel-mehler' },
 ]
 
 const Hero = () => {

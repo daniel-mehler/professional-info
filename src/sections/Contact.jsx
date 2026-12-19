@@ -12,7 +12,7 @@ import './Contact.css';
 const CHANNELS = [
   { icon: 'mail', title: 'Email', sub: 'answer within a day', href: `mailto:${EMAIL}` },
   { icon: 'linkedin', title: 'LinkedIn', sub: 'daniel-mehler', href: LINKS.linkedin, external: true },
-  { icon: 'github', title: 'GitHub', sub: 'Wichkey', href: LINKS.github, external: true },
+  { icon: 'github', title: 'GitHub', sub: 'daniel-mehler', href: LINKS.github, external: true },
   { icon: 'download', title: 'CV', sub: 'PDF download', href: resumePdf, download: 'Daniel-Mehler-CV.pdf' },
 ];
 
