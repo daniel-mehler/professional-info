@@ -3,7 +3,7 @@ import { prefersReducedMotion } from '../../build/motion';
 import { CONFIRM_STEP, EMPTY_VALUES, FIELDS } from './fields';
 import LogLine from './LogLine';
 import PromptInput from './PromptInput';
-import { WEB3FORMS_KEY, loadCaptchaScript, openMailDraft, renderCaptcha, sendMessage, solveCaptcha } from './submit';
+import { WEB3FORMS_KEY, openMailDraft, prepareCaptcha, sendMessage, solveCaptcha } from './submit';
 import './ContactTerminal.css';
 
 // Keeps the progress bar from claiming 100% before the server has answered.
@@ -37,13 +37,6 @@ export default function ContactTerminal({ autoFocus = false, onClose, onSent }) 
 
   const trimLogFrom = useCallback((fromStep) => {
     setLog((current) => current.filter((e) => e.step === undefined || e.step < fromStep));
-  }, []);
-
-  useEffect(() => {
-    loadCaptchaScript();
-    return renderCaptcha(captchaHostRef.current, (id) => {
-      captchaIdRef.current = id;
-    });
   }, []);
 
   useEffect(() => {
@@ -103,6 +96,7 @@ export default function ContactTerminal({ autoFocus = false, onClose, onSent }) 
     const verifying = trace({ kind: 'process', text: 'verifying you are human…', status: 'pending' });
     let token;
     try {
+      captchaIdRef.current = await prepareCaptcha(captchaHostRef.current);
       token = await solveCaptcha(captchaIdRef.current);
     } catch (error) {
       window.hcaptcha?.reset(captchaIdRef.current);
@@ -134,8 +128,11 @@ export default function ContactTerminal({ autoFocus = false, onClose, onSent }) 
       window.clearInterval(ticker);
       window.hcaptcha?.reset(captchaIdRef.current);
       patch(sending, { status: 'fail' });
-      trace({ kind: 'error', text: `could not send (${error.message}). press enter to retry` });
+      // The relay can refuse for reasons the visitor cannot fix (monthly quota spent,
+      // relay down), so the message goes out through their own mail app instead.
+      trace({ kind: 'error', text: `could not send (${error.message}). opening your mail app instead, or press enter to retry` });
       setPhase('input');
+      openMailDraft(fields);
       return;
     }
 
@@ -231,6 +228,11 @@ export default function ContactTerminal({ autoFocus = false, onClose, onSent }) 
           <p className="cterm__prompt-label cterm__prompt-label--bright">
             <span aria-hidden="true">&gt; </span>send message to daniel? <span className="cterm__dim">[enter]</span>
           </p>
+          {WEB3FORMS_KEY && (
+            <p className="cterm__notice">
+              sending runs an hCaptcha bot check and delivers your message through Web3Forms.
+            </p>
+          )}
           <div className="cterm__confirm-keys">
             <button
               ref={confirmRef}

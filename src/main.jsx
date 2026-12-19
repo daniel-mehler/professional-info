@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { applyTheme, readStoredTheme } from './theme/theme-storage';
+import './theme/fonts.css';
 import './theme/tokens.css';
 import './styles/base.css';
 import './styles/glitch.css';

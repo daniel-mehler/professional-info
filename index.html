@@ -14,19 +14,29 @@
     <!--
       GitHub Pages cannot send response headers, so the policy has to ride
       along in the document. Everything listed is a host the page genuinely
-      talks to: Web3Forms for the contact form, hCaptcha for its widget,
-      Google Fonts for Inter Tight and JetBrains Mono. script-src deliberately has no
-      'unsafe-inline' — the build emits no inline scripts, so an injected
-      <script> would not execute. style-src needs it for React's inline
-      style attributes and hCaptcha's own styles.
+      talks to: Web3Forms for the contact form and hCaptcha for its widget,
+      both only once a visitor sends a message. Fonts are self-hosted, so no
+      third party is contacted on page load.
+
+      Neither script-src nor style-src allows 'unsafe-inline' or
+      'unsafe-eval': the prerendered HTML carries no inline scripts, no
+      <style> blocks and no style attributes, and the styles React and the
+      scroll build set at runtime go through the CSSOM (element.style), which
+      CSP does not restrict. The JSON-LD block below is data, not script, so
+      it needs no hash. img-src keeps data: for the SVG noise texture in
+      glitch.css.
+
+      A <meta> policy cannot carry frame-ancestors, report-uri/report-to or
+      sandbox; browsers ignore them here. Those would need real response
+      headers, which GitHub Pages does not let us set.
     -->
     <meta
       http-equiv="Content-Security-Policy"
       content="
         default-src 'self';
         script-src 'self' https://hcaptcha.com https://*.hcaptcha.com;
-        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://hcaptcha.com https://*.hcaptcha.com;
-        font-src 'self' https://fonts.gstatic.com;
+        style-src 'self' https://hcaptcha.com https://*.hcaptcha.com;
+        font-src 'self';
         img-src 'self' data:;
         connect-src 'self' https://api.web3forms.com https://hcaptcha.com https://*.hcaptcha.com;
         frame-src https://hcaptcha.com https://*.hcaptcha.com;
@@ -171,12 +181,6 @@
     <meta name="twitter:description" content="Daniel Mehler is a German software engineer and the co-founder and CTO of Oblivion, based in Barcelona and Mexico City. He builds full-stack software, AI agents and process automation for businesses." />
     <meta name="twitter:image" content="https://daniel-mehler.com/og-image.jpg" />
     <meta name="twitter:image:alt" content="Daniel Mehler in blue spotlight, with the line AI for Businesses" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <div id="root"></div>

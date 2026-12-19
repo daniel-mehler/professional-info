@@ -6,7 +6,6 @@ export const LINKS = {
   oblivion: 'https://oblivion.vision',
   axo: 'https://axocapital.mx',
   dlife: 'https://dasp.mx',
-  voralio: 'https://voralio.com',
   findpint: 'https://findpint.app',
   flowsight: 'https://flowsight.oblivion.vision',
 };
@@ -112,8 +111,7 @@ export const WORK = {
     {
       icon: 'target',
       meta: 'Feb → May 2025 · Salzburg',
-      title: 'Medphoton',
-      by: 'a Brainlab company',
+      title: 'Brainlab',
       muted: true,
       role: 'AI software developer',
       text: 'Voice commands for CT scanners with speech recognition and LLMs. Sole developer: prototype in three months, 50-page technical report.',
@@ -148,7 +146,6 @@ export const PROJECTS = {
       status: 'past',
       text: 'A platform where oral exams are held by a real-time AI voice interviewer.',
       meta: 'Next.js · Vapi · OpenAI · 2026',
-      link: { href: LINKS.voralio, label: 'voralio.com' },
     },
     {
       icon: 'receipt',
@@ -183,7 +180,7 @@ export const PROJECTS = {
     {
       icon: 'scan',
       title: 'CT voice commands',
-      text: 'Hands-free control of CT scanners by speech, at Medphoton.',
+      text: 'Hands-free control of CT scanners by speech, at Brainlab.',
       stack: 'Python · ASR · LLMs',
       year: '2025',
     },
